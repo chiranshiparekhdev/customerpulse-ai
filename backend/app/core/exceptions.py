@@ -30,3 +30,19 @@ class OrganizationNotFound(AppError):
     # Also returned when the user is not a member: never confirm that an ID exists.
     status_code = 404
     detail = "Organization not found"
+
+
+class CustomerNotFound(AppError):
+    # Also returned when the customer belongs to an organization the user is not in.
+    status_code = 404
+    detail = "Customer not found"
+
+
+class InteractionNotFound(AppError):
+    status_code = 404
+    detail = "Interaction not found"
+
+
+class PermissionDenied(AppError):
+    status_code = 403
+    detail = "You do not have permission to perform this action"

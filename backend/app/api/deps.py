@@ -1,16 +1,24 @@
 """Reusable FastAPI dependencies: DB session, authentication, organization access."""
 
 import uuid
+from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import NotAuthenticated, OrganizationNotFound
+from app.core.exceptions import (
+    CustomerNotFound,
+    InteractionNotFound,
+    NotAuthenticated,
+    OrganizationNotFound,
+)
 from app.core.security import decode_access_token
 from app.db.session import get_db
-from app.models import Membership, User
+from app.models import Customer, Interaction, Membership, User
+from app.repositories import customer as customer_repo
+from app.repositories import interaction as interaction_repo
 from app.repositories import organization as org_repo
 from app.repositories import user as user_repo
 
@@ -52,3 +60,43 @@ def get_org_membership(organization_id: uuid.UUID, user: CurrentUser, db: DbSess
 
 
 OrgMembership = Annotated[Membership, Depends(get_org_membership)]
+
+
+@dataclass
+class CustomerAccess:
+    customer: Customer
+    membership: Membership
+
+
+def get_customer_access(customer_id: uuid.UUID, user: CurrentUser, db: DbSession) -> CustomerAccess:
+    """Load a customer by ID only if the current user belongs to its organization.
+
+    The organization is derived from the record, never from client input. Records in
+    other organizations produce the same 404 as records that do not exist.
+    """
+    found = customer_repo.get_with_membership(db, customer_id, user.id)
+    if found is None:
+        raise CustomerNotFound()
+    return CustomerAccess(customer=found[0], membership=found[1])
+
+
+CustomerAccessDep = Annotated[CustomerAccess, Depends(get_customer_access)]
+
+
+@dataclass
+class InteractionAccess:
+    interaction: Interaction
+    membership: Membership
+
+
+def get_interaction_access(
+    interaction_id: uuid.UUID, user: CurrentUser, db: DbSession
+) -> InteractionAccess:
+    """Same guarantees as get_customer_access, for interactions."""
+    found = interaction_repo.get_with_membership(db, interaction_id, user.id)
+    if found is None:
+        raise InteractionNotFound()
+    return InteractionAccess(interaction=found[0], membership=found[1])
+
+
+InteractionAccessDep = Annotated[InteractionAccess, Depends(get_interaction_access)]
