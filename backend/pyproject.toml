@@ -16,6 +16,9 @@ dependencies = [
     "alembic~=1.20",
     "celery~=5.7",
     "redis~=8.2",
+    "argon2-cffi~=25.1",
+    "pyjwt~=2.10",
+    "email-validator~=2.2",
 ]
 
 [project.optional-dependencies]
@@ -41,3 +44,5 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.ruff.lint.per-file-ignores]
 # The local alembic/ folder shadows the alembic package, confusing import sorting.
 "alembic/env.py" = ["I001"]
+"alembic/versions/*.py" = ["E501", "I001", "UP007"]
+"tests/conftest.py" = ["E402", "I001"]
