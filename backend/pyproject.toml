@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "customerpulse-backend"
+version = "0.1.0"
+description = "CustomerPulse AI backend API"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi~=0.168.0",
+    "uvicorn[standard]~=0.56.0",
+    "pydantic-settings~=2.16",
+    "sqlalchemy~=2.1.10",
+    "psycopg[binary]~=3.3",
+    "alembic~=1.20",
+    "celery~=5.7",
+    "redis~=8.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest~=9.2",
+    "httpx2~=2.18",
+    "ruff~=0.17",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# The local alembic/ folder shadows the alembic package, confusing import sorting.
+"alembic/env.py" = ["I001"]

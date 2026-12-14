@@ -1,0 +1,26 @@
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+
+# IDE / OS / logs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
